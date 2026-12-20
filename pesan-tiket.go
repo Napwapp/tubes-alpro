@@ -3,13 +3,17 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // printPesanTiket menampilkan halaman pemesanan tiket berulang hingga selesai atau stok habis.
 func printPesanTiket(data *DataAplikasi) {
-	transaksiKe := 1
-
 	for {
+		if data.JmlTransaksi >= MaksTransaksi {
+			data.PesanStatus = "Riwayat transaksi sudah mencapai batas penyimpanan."
+			return
+		}
+
 		// Header
 		printHeader("Pesan Tiket", "Ketik 'selesai' pada input umur untuk kembali ke menu utama")
 		printTicketInfo(data.StokTiket) // Tampilkan stok tiket
@@ -21,7 +25,7 @@ func printPesanTiket(data *DataAplikasi) {
 			return
 		}
 
-		fmt.Printf("Pemesanan Tiket (Transaksi ke-%d)\n", transaksiKe)
+		fmt.Printf("Pemesanan Tiket (Transaksi ke-%d)\n", data.JmlTransaksi+1)
 
 		umur, batal := inputUmur()
 		if batal {
@@ -33,15 +37,37 @@ func printPesanTiket(data *DataAplikasi) {
 		jumlah := inputJumlahTiket(data.StokTiket)
 
 		total := hargaSatuan * jumlah
-		data.StokTiket -= jumlah
 
 		namaPembeli := "Tamu (Belum Login)"
 		if data.PenggunaAktif != nil {
 			namaPembeli = data.PenggunaAktif.Username
 		}
 
-		cetakBuktiTransaksi(transaksiKe, namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
-		transaksiKe++
+		transaksi := Transaksi{
+			ID:          data.JmlTransaksi + 1,
+			Username:    namaPembeli,
+			Umur:        umur,
+			Kategori:    kategori,
+			Hari:        hari,
+			TipeHari:    tipeHari,
+			JumlahTiket: jumlah,
+			HargaSatuan: hargaSatuan,
+			TotalHarga:  total,
+			Tanggal:     time.Now().Format("2006-01-02 15:04"),
+		}
+		indexTransaksi := data.JmlTransaksi
+		data.DaftarTransaksi[indexTransaksi] = transaksi
+		data.JmlTransaksi++
+		data.StokTiket -= jumlah
+		if err := simpanData(data); err != nil {
+			data.JmlTransaksi--
+			data.DaftarTransaksi[data.JmlTransaksi] = Transaksi{}
+			data.StokTiket += jumlah
+			data.PesanStatus = "Gagal menyimpan transaksi: " + err.Error()
+			return
+		}
+
+		cetakBuktiTransaksi(transaksi.ID, namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
 		pauseScreen()
 	}
 }
