@@ -27,7 +27,7 @@ func printMenuLogin(data *DataAplikasi) {
 		akunDitemukan := false
 		for i := 0; i < data.JmlPengguna; i++ {
 			akun := &data.DaftarPengguna[i]
-			if akun.Username == username {
+			if akun.Username =j= username {
 				akunDitemukan = true
 				if akun.Password != password {
 					data.PesanStatus = "Password yang anda masukkan salah"
