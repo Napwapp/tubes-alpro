@@ -81,6 +81,12 @@ func printMenuDaftar(data *DataAplikasi) {
 			Role:     RolePengunjung,
 		}
 		data.JmlPengguna++
+		if err := simpanData(data); err != nil {
+			data.JmlPengguna--
+			data.DaftarPengguna[data.JmlPengguna] = Pengguna{}
+			data.PesanStatus = "Gagal menyimpan akun: " + err.Error()
+			continue
+		}
 		data.PesanStatus = "Akun anda telah terdaftar, sekarang anda bisa login"
 		return
 	}
