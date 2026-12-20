@@ -71,9 +71,19 @@ func printMenuDaftar(data *DataAplikasi) {
 			continue
 		}
 
-		// TODO (Tahap Logika): Simpan akun baru ke array DaftarPengguna dengan validasi duplikasi.
+		
+		if data.JmlPengguna >= MaksPengguna {
+			data.PesanStatus = "Jumlah akun sudah mencapai batas."
+			continue
+		}
+
+		data.DaftarPengguna[data.JmlPengguna] = Pengguna{
+			Username: username,
+			Password: password,
+			Role:     RolePengunjung,
+		}
+		data.JmlPengguna++
 		data.PesanStatus = "Akun anda telah terdaftar, sekarang anda bisa login"
-		printMenuLogin(data)
 		return
 	}
 }
