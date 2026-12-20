@@ -1,7 +1,5 @@
 package main
 
-import "fmt"
-
 // Menu halaman login
 func printMenuLogin(data *DataAplikasi) {
 	for {
