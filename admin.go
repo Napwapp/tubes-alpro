@@ -240,20 +240,20 @@ func cetakTabelTransaksi(data *DataAplikasi) {
 
 func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
 	// Table Header
-	fmt.Printf("+-----+--------------+------------+--------+-----+------------+------------------+\n")
-	fmt.Printf("| %-3s | %-12s | %-10s | %-6s | %-3s | %-10s | %-16s |\n",
-		"No", "Pembeli", "Kategori", "Hari", "Jml", "Total", "Tanggal")
-	fmt.Printf("+-----+--------------+------------+--------+-----+------------+------------------+\n")
+	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
+	fmt.Printf("| %-3s | %-12s | %-10s | %-6s | %-12s | %-10s | %-16s |\n",
+		"No", "Pembeli", "Kategori", "Hari", "Jumlah tiket", "Total", "Tanggal")
+	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
 
 	if len(daftar) == 0 {
-		fmt.Printf("| %-77s |\n", "Belum ada data transaksi.") // Jika belum ada transaksi
+		fmt.Printf("| %-87s |\n", "Belum ada data transaksi.") // Jika belum ada transaksi
 	} else {
 		for i, trx := range daftar {
-			fmt.Printf("| %-3d | %-12s | %-10s | %-6s | %-3d | %-10s | %-16s |\n",
+			fmt.Printf("| %-3d | %-12s | %-10s | %-6s | %-12d | %-10s | %-16s |\n",
 				i+1, trx.Username, trx.Kategori, trx.Hari, trx.JumlahTiket, formatRupiah(trx.TotalHarga), trx.Tanggal)
 		}
 	}
-	fmt.Printf("+-----+--------------+------------+--------+-----+------------+------------------+\n")
+	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
 }
 
 func urutkanTransaksiTanggal(data *DataAplikasi, terbaruDulu bool) {

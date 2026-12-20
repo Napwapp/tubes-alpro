@@ -16,7 +16,7 @@ Aplikasi kasir dan pemesanan tiket wisata berbasis **terminal (CLI)** yang ditul
    - [`auth.go` — Masuk (Login) & Daftar Akun](#d-authgo--masuk-login--daftar-akun)
    - [`pesan-tiket.go` — Pemesanan Tiket & Bukti Transaksi](#e-pesan-tiketgo--pemesanan-tiket--bukti-transaksi)
    - [`admin.go` — Halaman Khusus Admin, Pencarian & Pengurutan](#f-admingo--halaman-khusus-admin-pencarian--pengurutan)
-   - [`storage.go` — Penyimpanan Data ke File JSON](#g-storagego--penyimpanan-data-ke-file-json)
+   - [Penyimpanan Data dalam Memori](#g-penyimpanan-data-dalam-memori)
    - [`ui_helper.go` — Alat Bantu Tampilan Terminal & Input](#h-ui_helpergo--alat-bantu-tampilan-terminal--input)
    - [File Pendukung Lainnya](#i-file-pendukung-lainnya)
 
@@ -78,11 +78,8 @@ tubes-alpro/
 ├── auth.go          # Halaman Login dan Daftar Akun
 ├── pesan-tiket.go   # Alur pemesanan tiket, hitung harga, dan bukti transaksi
 ├── admin.go         # Fitur Admin: daftar pengguna, daftar transaksi, tambah stok
-├── storage.go       # Baca & tulis data pengguna/transaksi ke file data.json
 ├── ui_helper.go     # Pembantu tampilan terminal (garis, header, input, format Rp)
-├── data.json        # File penyimpanan data lokal (dibuat otomatis saat simpanData)
 ├── go.mod           # Identitas modul Go proyek ini
-├── .gitignore       # Mengabaikan data.json agar tidak ikut terunggah ke Git
 ├── requirements.md  # Catatan spesifikasi fitur yang diinginkan
 └── README.md        # Dokumentasi proyek ini
 ```
@@ -144,7 +141,7 @@ File [types.go](file:///d:/alpro/tubes-alpro/types.go) berisi semua konstanta da
 
 #### Konstanta
 - **Peran Pengguna**: `RoleTamu = ""`, `RolePengunjung = "Pengunjung"`, `RoleAdmin = "Admin"`.
-- **Harga Tiket**: `HargaWeekday = 20000` (Senin–Jumat) dan `HargaWeekend = 30000` (Sabtu–Minggu).
+- **Harga Tiket Dewasa**: `HargaWeekday = 20000` (Senin–Jumat) dan `HargaWeekend = 30000` (Sabtu–Minggu). Harga anak-anak adalah setengah harga dewasa: Rp 10.000 untuk weekday dan Rp 15.000 untuk weekend.
 
 #### Struct
 - **`Pengguna`**: Menyimpan data satu akun (`Username`, `Password`, `Role`).
@@ -153,8 +150,8 @@ File [types.go](file:///d:/alpro/tubes-alpro/types.go) berisi semua konstanta da
   - `PenggunaAktif *Pengguna` — menunjuk ke akun yang sedang login (`nil` jika belum login).
   - `StokTiket int` — sisa tiket yang tersedia saat ini.
   - `PesanStatus string` — pesan notifikasi satu kali tampil (misalnya `"Selamat anda berhasil login!"`).
-  - `DaftarPengguna []Pengguna` — daftar akun yang ukurannya bertambah sesuai data.
-  - `DaftarTransaksi []Transaksi` — daftar riwayat transaksi yang ukurannya bertambah sesuai data.
+  - `DaftarPengguna []Pengguna` — Slice daftar akun yang ukurannya bertambah sesuai data yang ada.
+  - `DaftarTransaksi []Transaksi` — Slice daftar riwayat transaksi yang ukurannya bertambah sesuai data yang ada.
 
 ---
 
@@ -192,8 +189,7 @@ File [auth.go](file:///d:/alpro/tubes-alpro/auth.go) menangani proses masuk (aut
   - Menampilkan header `Daftar Akun` dengan opsi ketik `0` untuk batal.
   - Memastikan `username` dan `password` terisi.
   - Menambahkan akun baru dengan `Role: RolePengunjung` ke `data.DaftarPengguna`.
-  - Memanggil `simpanData(data)` untuk menyimpan ke `data.json`. Jika penyimpanan gagal, akun yang baru ditambahkan dibatalkan (*rollback*) agar data tetap konsisten.
-  - Jika berhasil, mengisi `PesanStatus` `"Akun anda telah terdaftar, sekarang anda bisa login"` dan kembali.
+  - Mengisi `PesanStatus` `"Akun anda telah terdaftar, sekarang anda bisa login"` dan kembali.
 
 ---
 
@@ -205,7 +201,6 @@ File [pesan-tiket.go](file:///d:/alpro/tubes-alpro/pesan-tiket.go) menangani sel
   - Menjalankan loop pemesanan selama stok masih ada (`StokTiket > 0`).
   - Meminta input umur (`inputUmur`), menentukan kategori (`kategoriUmur`), memilih hari (`pilihHari`), dan memasukkan jumlah tiket (`inputJumlahTiket`).
   - Menghitung `total := hargaSatuan * jumlah`, membuat data `Transaksi` lengkap dengan waktu lokal (`time.Now().Format("2006-01-02 15:04")`), menyimpannya ke `data.DaftarTransaksi`, dan mengurangi `data.StokTiket`.
-  - Memanggil `simpanData(data)`. Jika gagal menulis ke file, jumlah transaksi, isi array, dan stok tiket dikembalikan ke kondisi semula (*rollback*).
   - Menampilkan struk lewat `cetakBuktiTransaksi(...)`, lalu menunggu Enter (`pauseScreen`) sebelum mengulang pemesanan berikutnya.
 - **`inputUmur() (int, bool)`**
   - Membaca teks umur. Jika pengguna mengetik `selesai` (tidak peka huruf besar/kecil), mengembalikan `(0, true)` untuk berhenti dan kembali ke menu utama. Jika bukan bilangan bulat `>= 0`, meminta input ulang.
@@ -264,18 +259,8 @@ File [admin.go](file:///d:/alpro/tubes-alpro/admin.go) berisi seluruh fitur mana
 
 ---
 
-### g. `storage.go` — Penyimpanan Data ke File JSON
-File [storage.go](file:///d:/alpro/tubes-alpro/storage.go) menangani pembacaan dan penulisan data secara lokal ke file `data.json` tanpa database.
-
-- **Konstanta & Struct Internal**:
-  - `fileDataAplikasi = "data.json"` — nama file penyimpanan.
-  - `dataPersisten` — struct perantara untuk format JSON yang memiliki field `daftar_pengguna` dan `daftar_transaksi`.
-- **`simpanData(data *DataAplikasi) error`**
-  - Mengubah daftar pengguna dan transaksi menjadi format JSON rapi (`json.MarshalIndent`), lalu menyimpannya ke `data.json` dengan izin akses `0600`.
-  - Fungsi ini dipanggil setiap kali ada pengguna baru mendaftar (`auth.go`) atau transaksi baru terjadi (`pesan-tiket.go`).
-- **`muatData(data *DataAplikasi) error`**
-  - Membaca `data.json` (jika file belum ada, fungsi mengembalikan `nil` agar aplikasi tetap berjalan normal), lalu memuat daftar pengguna dan transaksi tanpa batas jumlah yang ditentukan aplikasi.
-  - *Catatan implementasi saat ini*: Fungsi `muatData` sudah disiapkan di `storage.go`, namun di [main.go](file:///d:/alpro/tubes-alpro/main.go) belum dipanggil di awal program. Selain itu, `StokTiket` disimpan di memori selama program berjalan (belum ikut disimpan di dalam `dataPersisten`).
+### g. Penyimpanan Data dalam Memori
+Data pengguna dan transaksi disimpan dalam slice pada `DataAplikasi`. Selama program berjalan, data tetap tersedia saat berpindah menu karena menu-menu menggunakan nilai `DataAplikasi` yang sama. Setelah program dihentikan atau dijalankan ulang, data yang didaftarkan atau dibuat selama sesi tersebut akan hilang.
 
 ---
 
@@ -302,6 +287,4 @@ File [ui_helper.go](file:///d:/alpro/tubes-alpro/ui_helper.go) berisi fungsi-fun
 
 ### i. File Pendukung Lainnya
 - **[go.mod](file:///d:/alpro/tubes-alpro/go.mod)**: Mendefinisikan nama modul `tubes-alpro` dan versi Go (`1.27.1`).
-- **[data.json](file:///d:/alpro/tubes-alpro/data.json)**: File JSON lokal tempat menyimpan data pengguna (`daftar_pengguna`) dan riwayat transaksi (`daftar_transaksi`).
-- **[.gitignore](file:///d:/alpro/tubes-alpro/.gitignore)**: Berisi `data.json` agar data lokal pengguna tidak ikut masuk ke riwayat commit Git.
 - **[requirements.md](file:///d:/alpro/tubes-alpro/requirements.md)**: Dokumen kebutuhan awal yang menjadi acuan alur menu dan fitur aplikasi.

@@ -54,9 +54,21 @@ func printTicketInfo(stok int) {
 	hariIni, hargaHariIni := getTodayInfo()
 	fmt.Println("Informasi Tiket:")
 	fmt.Printf("  - Tiket tersedia        : %d\n", stok)
-	fmt.Printf("  - Harga Weekdays        : %s (Senin - Jumat)\n", formatRupiah(HargaWeekday))
-	fmt.Printf("  - Harga Weekends        : %s (Sabtu, Minggu)\n", formatRupiah(HargaWeekend))
-	fmt.Printf("  - Harga Hari Ini (%-6s): %s\n", hariIni, formatRupiah(hargaHariIni))
+
+	fmt.Println()
+	fmt.Println("Harga untuk Dewasa (umur 18+): ")
+	fmt.Printf("  - Weekday : %s (Senin - Jumat)\n", formatRupiah(HargaWeekday))
+	fmt.Printf("  - Weekend : %s (Sabtu, Minggu)\n", formatRupiah(HargaWeekend))
+	
+	fmt.Println()
+	fmt.Println("Harga untuk Anak-anak (umur 17 atau ke bawah): ")
+	fmt.Printf("  - Weekday	: %s (Senin - Jumat)\n", formatRupiah(HargaWeekday/2))
+	fmt.Printf("  - Weekend	: %s (Sabtu, Minggu)\n", formatRupiah(HargaWeekend/2))
+
+	fmt.Println()
+	fmt.Println("Harga Hari ini: ")
+	fmt.Printf("  - Untuk Dewasa (%-6s): %s\n", hariIni, formatRupiah(hargaHariIni))
+	fmt.Printf("  - Untuk Anak-anak (%-6s): %s\n", hariIni, formatRupiah(hargaHariIni))
 }
 
 // readInput membaca satu baris input dari pengguna dan menghapus spasi di awal/akhir.

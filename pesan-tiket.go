@@ -35,6 +35,7 @@ func printPesanTiket(data *DataAplikasi) {
 
 		kategori := kategoriUmur(umur)
 		hari, tipeHari, hargaSatuan := pilihHari()
+		hargaSatuan = hargaTiket(kategori, hargaSatuan)
 		jumlah := inputJumlahTiket(data.StokTiket)
 
 		total := hargaSatuan * jumlah
@@ -58,12 +59,6 @@ func printPesanTiket(data *DataAplikasi) {
 		}
 		data.DaftarTransaksi = append(data.DaftarTransaksi, transaksi)
 		data.StokTiket -= jumlah
-		if err := simpanData(data); err != nil {
-			data.DaftarTransaksi = data.DaftarTransaksi[:len(data.DaftarTransaksi)-1]
-			data.StokTiket += jumlah
-			data.PesanStatus = "Gagal menyimpan transaksi: " + err.Error()
-			return
-		}
 
 		cetakBuktiTransaksi(transaksi.ID, namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
 		pauseScreen()
@@ -93,6 +88,13 @@ func kategoriUmur(umur int) string {
 		return "Anak-anak"
 	}
 	return "Dewasa"
+}
+
+func hargaTiket(kategori string, hargaDewasa int) int {
+	if kategori == "Anak-anak" {
+		return hargaDewasa / 2
+	}
+	return hargaDewasa
 }
 
 // Menu untuk pilih hari
