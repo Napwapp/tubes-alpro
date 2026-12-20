@@ -8,6 +8,11 @@ import (
 
 // printPesanTiket menampilkan halaman pemesanan tiket berulang hingga selesai atau stok habis.
 func printPesanTiket(data *DataAplikasi) {
+	if data.PenggunaAktif == nil {
+		data.PesanStatus = "Silakan login terlebih dahulu untuk memesan tiket."
+		return
+	}
+
 	for {
 		if data.JmlTransaksi >= MaksTransaksi {
 			data.PesanStatus = "Riwayat transaksi sudah mencapai batas penyimpanan."
