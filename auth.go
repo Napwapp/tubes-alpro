@@ -9,11 +9,6 @@ func printMenuLogin(data *DataAplikasi) {
 		printHeader("Login", "Ketik 0 pada username untuk kembali ke menu utama")
 		printFlashMessage(data)
 
-		// Preview sementara untuk uji navigasi UI
-		fmt.Println("[Mode Preview UI] Ketik 'admin' untuk masuk sebagai Admin,")
-		fmt.Println("atau username lain untuk masuk sebagai Pengunjung.")
-		printDivider()
-
 		// Input username
 		username := readInput("Username : ")
 		if username == "0" {
@@ -31,20 +26,24 @@ func printMenuLogin(data *DataAplikasi) {
 			continue
 		}
 
-		// TODO (Tahap Logika): Ganti dengan pencocokan array DaftarPengguna dan pesan error sesuai requirements.
-		role := RolePengunjung
-		if username == "admin" {
-			role = RoleAdmin
+		akunDitemukan := false
+		for i := 0; i < data.JmlPengguna; i++ {
+			akun := &data.DaftarPengguna[i]
+			if akun.Username == username {
+				akunDitemukan = true
+				if akun.Password != password {
+					data.PesanStatus = "Password yang anda masukkan salah"
+				} else {
+					data.PenggunaAktif = akun
+					data.PesanStatus = "Selamat anda berhasil login!"
+					return
+				}
+				break
+			}
 		}
-
-		// Simpan data user yang login ke PenggunaAktif
-		data.PenggunaAktif = &Pengguna{
-			Username: username,
-			Password: password,
-			Role:     role,
+		if !akunDitemukan {
+			data.PesanStatus = "Akun tidak ditemukan, pastikan username atau password yang anda masukkan benar."
 		}
-		data.PesanStatus = "Selamat anda berhasil login!"
-		return
 	}
 }
 
