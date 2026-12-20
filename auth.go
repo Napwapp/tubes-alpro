@@ -25,7 +25,7 @@ func printMenuLogin(data *DataAplikasi) {
 		}
 
 		akunDitemukan := false
-		for i := 0; i < data.JmlPengguna; i++ {
+		for i := range data.DaftarPengguna {
 			akun := &data.DaftarPengguna[i]
 			if akun.Username == username {
 				akunDitemukan = true
@@ -69,21 +69,13 @@ func printMenuDaftar(data *DataAplikasi) {
 			continue
 		}
 
-		
-		if data.JmlPengguna >= MaksPengguna {
-			data.PesanStatus = "Jumlah akun sudah mencapai batas."
-			continue
-		}
-
-		data.DaftarPengguna[data.JmlPengguna] = Pengguna{
+		data.DaftarPengguna = append(data.DaftarPengguna, Pengguna{
 			Username: username,
 			Password: password,
 			Role:     RolePengunjung,
-		}
-		data.JmlPengguna++
+		})
 		if err := simpanData(data); err != nil {
-			data.JmlPengguna--
-			data.DaftarPengguna[data.JmlPengguna] = Pengguna{}
+			data.DaftarPengguna = data.DaftarPengguna[:len(data.DaftarPengguna)-1]
 			data.PesanStatus = "Gagal menyimpan akun: " + err.Error()
 			continue
 		}

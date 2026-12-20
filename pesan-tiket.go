@@ -1,4 +1,5 @@
 package main
+
 import (
 	"fmt"
 	"strconv"
@@ -14,11 +15,6 @@ func printPesanTiket(data *DataAplikasi) {
 	}
 
 	for {
-		if data.JmlTransaksi >= MaksTransaksi {
-			data.PesanStatus = "Riwayat transaksi sudah mencapai batas penyimpanan."
-			return
-		}
-
 		// Header
 		printHeader("Pesan Tiket", "Ketik 'selesai' pada input umur untuk kembali ke menu utama")
 		printTicketInfo(data.StokTiket) // Tampilkan stok tiket
@@ -30,7 +26,7 @@ func printPesanTiket(data *DataAplikasi) {
 			return
 		}
 
-		fmt.Printf("Pemesanan Tiket (Transaksi ke-%d)\n", data.JmlTransaksi+1)
+		fmt.Printf("Pemesanan Tiket (Transaksi ke-%d)\n", len(data.DaftarTransaksi)+1)
 
 		umur, batal := inputUmur()
 		if batal {
@@ -49,7 +45,7 @@ func printPesanTiket(data *DataAplikasi) {
 		}
 
 		transaksi := Transaksi{
-			ID:          data.JmlTransaksi + 1,
+			ID:          len(data.DaftarTransaksi) + 1,
 			Username:    namaPembeli,
 			Umur:        umur,
 			Kategori:    kategori,
@@ -60,13 +56,10 @@ func printPesanTiket(data *DataAplikasi) {
 			TotalHarga:  total,
 			Tanggal:     time.Now().Format("2006-01-02 15:04"),
 		}
-		indexTransaksi := data.JmlTransaksi
-		data.DaftarTransaksi[indexTransaksi] = transaksi
-		data.JmlTransaksi++
+		data.DaftarTransaksi = append(data.DaftarTransaksi, transaksi)
 		data.StokTiket -= jumlah
 		if err := simpanData(data); err != nil {
-			data.JmlTransaksi--
-			data.DaftarTransaksi[data.JmlTransaksi] = Transaksi{}
+			data.DaftarTransaksi = data.DaftarTransaksi[:len(data.DaftarTransaksi)-1]
 			data.StokTiket += jumlah
 			data.PesanStatus = "Gagal menyimpan transaksi: " + err.Error()
 			return

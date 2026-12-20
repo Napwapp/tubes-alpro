@@ -76,7 +76,7 @@ func printDaftarPengguna(data *DataAplikasi) {
 
 // Menampilkan tabel daftar pengguna
 func cetakTabelPengguna(data *DataAplikasi) {
-	cetakTabelPenggunaDariDaftar(data.DaftarPengguna[:data.JmlPengguna])
+	cetakTabelPenggunaDariDaftar(data.DaftarPengguna)
 }
 
 func cetakTabelPenggunaDariDaftar(daftar []Pengguna) {
@@ -102,7 +102,7 @@ func urutkanPengguna(data *DataAplikasi, menaik bool) {
 		penggunaAktif = &pengguna
 	}
 
-	for i := 1; i < data.JmlPengguna; i++ {
+	for i := 1; i < len(data.DaftarPengguna); i++ {
 		pengguna := data.DaftarPengguna[i]
 		username := strings.ToLower(pengguna.Username)
 		j := i - 1
@@ -118,7 +118,7 @@ func urutkanPengguna(data *DataAplikasi, menaik bool) {
 	}
 
 	if penggunaAktif != nil {
-		for i := 0; i < data.JmlPengguna; i++ {
+		for i := range data.DaftarPengguna {
 			if data.DaftarPengguna[i] == *penggunaAktif {
 				data.PenggunaAktif = &data.DaftarPengguna[i]
 				break
@@ -128,7 +128,7 @@ func urutkanPengguna(data *DataAplikasi, menaik bool) {
 }
 
 func cariRentangPengguna(data *DataAplikasi, username string, menaik bool) (int, int) {
-	kiri, kanan := 0, data.JmlPengguna
+	kiri, kanan := 0, len(data.DaftarPengguna)
 	for kiri < kanan {
 		tengah := kiri + (kanan-kiri)/2
 		usernameTengah := strings.ToLower(data.DaftarPengguna[tengah].Username)
@@ -137,7 +137,7 @@ func cariRentangPengguna(data *DataAplikasi, username string, menaik bool) (int,
 			for awal > 0 && strings.HasPrefix(strings.ToLower(data.DaftarPengguna[awal-1].Username), username) {
 				awal--
 			}
-			for akhir < data.JmlPengguna && strings.HasPrefix(strings.ToLower(data.DaftarPengguna[akhir].Username), username) {
+			for akhir < len(data.DaftarPengguna) && strings.HasPrefix(strings.ToLower(data.DaftarPengguna[akhir].Username), username) {
 				akhir++
 			}
 			return awal, akhir
@@ -193,7 +193,7 @@ func printDaftarTransaksi(data *DataAplikasi) {
 			}
 
 			hasilPencarian = hasilPencarian[:0]
-			for i := 0; i < data.JmlTransaksi; i++ {
+			for i := range data.DaftarTransaksi {
 				transaksi := data.DaftarTransaksi[i]
 				if strings.HasPrefix(strings.ToLower(transaksi.Username), username) {
 					hasilPencarian = append(hasilPencarian, transaksi)
@@ -235,7 +235,7 @@ func printDaftarTransaksi(data *DataAplikasi) {
 
 // Menampilkan tabel daftar transaksi
 func cetakTabelTransaksi(data *DataAplikasi) {
-	cetakTabelTransaksiDariDaftar(data.DaftarTransaksi[:data.JmlTransaksi])
+	cetakTabelTransaksiDariDaftar(data.DaftarTransaksi)
 }
 
 func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
@@ -257,7 +257,7 @@ func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
 }
 
 func urutkanTransaksiTanggal(data *DataAplikasi, terbaruDulu bool) {
-	for i := 1; i < data.JmlTransaksi; i++ {
+	for i := 1; i < len(data.DaftarTransaksi); i++ {
 		transaksi := data.DaftarTransaksi[i]
 		j := i - 1
 		for j >= 0 {
@@ -274,7 +274,7 @@ func urutkanTransaksiTanggal(data *DataAplikasi, terbaruDulu bool) {
 }
 
 func urutkanTransaksiTotal(data *DataAplikasi, terbesarDulu bool) {
-	for i := 1; i < data.JmlTransaksi; i++ {
+	for i := 1; i < len(data.DaftarTransaksi); i++ {
 		transaksi := data.DaftarTransaksi[i]
 		j := i - 1
 		for j >= 0 {

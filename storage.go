@@ -27,34 +27,15 @@ func muatData(data *DataAplikasi) error {
 	if err := json.Unmarshal(byteData, &tersimpan); err != nil {
 		return fmt.Errorf("membaca format %s: %w", fileDataAplikasi, err)
 	}
-	if len(tersimpan.DaftarPengguna) > MaksPengguna {
-		return fmt.Errorf("jumlah pengguna di %s melebihi kapasitas %d", fileDataAplikasi, MaksPengguna)
-	}
-	if len(tersimpan.DaftarTransaksi) > MaksTransaksi {
-		return fmt.Errorf("jumlah transaksi di %s melebihi kapasitas %d", fileDataAplikasi, MaksTransaksi)
-	}
-
-	data.DaftarPengguna = [MaksPengguna]Pengguna{}
-	copy(data.DaftarPengguna[:], tersimpan.DaftarPengguna)
-	data.JmlPengguna = len(tersimpan.DaftarPengguna)
-
-	data.DaftarTransaksi = [MaksTransaksi]Transaksi{}
-	copy(data.DaftarTransaksi[:], tersimpan.DaftarTransaksi)
-	data.JmlTransaksi = len(tersimpan.DaftarTransaksi)
+	data.DaftarPengguna = append([]Pengguna{}, tersimpan.DaftarPengguna...)
+	data.DaftarTransaksi = append([]Transaksi{}, tersimpan.DaftarTransaksi...)
 	return nil
 }
 
 func simpanData(data *DataAplikasi) error {
-	if data.JmlPengguna < 0 || data.JmlPengguna > MaksPengguna {
-		return fmt.Errorf("jumlah pengguna tidak valid: %d", data.JmlPengguna)
-	}
-	if data.JmlTransaksi < 0 || data.JmlTransaksi > MaksTransaksi {
-		return fmt.Errorf("jumlah transaksi tidak valid: %d", data.JmlTransaksi)
-	}
-
 	tersimpan := dataPersisten{
-		DaftarPengguna:  data.DaftarPengguna[:data.JmlPengguna],
-		DaftarTransaksi: data.DaftarTransaksi[:data.JmlTransaksi],
+		DaftarPengguna:  append([]Pengguna{}, data.DaftarPengguna...),
+		DaftarTransaksi: append([]Transaksi{}, data.DaftarTransaksi...),
 	}
 	byteData, err := json.MarshalIndent(tersimpan, "", "  ")
 	if err != nil {

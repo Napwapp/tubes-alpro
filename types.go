@@ -1,4 +1,5 @@
 package main
+
 const (
 	RoleTamu       = ""
 	RolePengunjung = "Pengunjung"
@@ -6,9 +7,6 @@ const (
 
 	HargaWeekday = 20000 // Harga tiket di hari Senin - Jumat
 	HargaWeekend = 30000 // Harga tiket di hari Sabtu - Minggu
-
-	MaksPengguna  = 100
-	MaksTransaksi = 1000
 )
 
 type Pengguna struct {
@@ -30,15 +28,11 @@ type Transaksi struct {
 	Tanggal     string
 }
 
-// DataAplikasi menyimpan state aplikasi sementara selama runtime untuk UI dan alur navigasi.
 type DataAplikasi struct {
 	PenggunaAktif *Pengguna
 	StokTiket     int
 	PesanStatus   string
 
-	// Data dummy sementara untuk preview tampilan tabel & UI sebelum tahap logika data.
-	DaftarPengguna  [MaksPengguna]Pengguna
-	JmlPengguna     int
-	DaftarTransaksi [MaksTransaksi]Transaksi
-	JmlTransaksi    int
+	DaftarPengguna  []Pengguna
+	DaftarTransaksi []Transaksi
 }
