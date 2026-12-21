@@ -1,4 +1,4 @@
-# Sistem Penjualan Tiket Wisata (Terminal App)
+# Sistem Penjualan Tiket Wisata
 
 Aplikasi kasir dan pemesanan tiket wisata berbasis **terminal (CLI)** yang ditulis menggunakan bahasa pemrograman **Go** murni (*standard library*, tanpa library eksternal). Aplikasi ini dirancang secara **modular**, artinya kode dipecah ke beberapa file `.go` terpisah sesuai tugasnya masing-masing agar mudah dibaca, dipelajari, dan dirawat.
 
