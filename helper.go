@@ -53,7 +53,7 @@ func printFlashMessage(data *DataAplikasi) {
 func printTicketInfo(stok int) {
 	hariIni, hargaHariIni := getTodayInfo()
 	fmt.Println("Informasi Tiket:")
-	fmt.Printf("  - Tiket tersedia        : %d\n", stok)
+	fmt.Printf("  - Tiket tersedia : %d\n", stok)
 
 	fmt.Println()
 	fmt.Println("Harga untuk Dewasa (umur 18+): ")
@@ -168,4 +168,13 @@ func getDayNameAndPrice(pilihan int) (string, string, int, bool) {
 	default:
 		return "", "", 0, false // jika tidak memilih antara 1-7
 	}
+}
+
+func hitungTotalPendapatan(daftarTransaksi []Transaksi) int {
+	var totalPendapatan int
+	for _, transaksi := range daftarTransaksi {
+		total := transaksi.TotalHarga
+		totalPendapatan += total
+	}
+	return totalPendapatan
 }

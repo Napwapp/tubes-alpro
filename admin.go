@@ -167,11 +167,12 @@ func printDaftarTransaksi(data *DataAplikasi) {
 			fmt.Println(statusPencarian)
 		}
 		fmt.Println()
+		daftarTampil := data.DaftarTransaksi
 		if filterAktif {
-			cetakTabelTransaksiDariDaftar(hasilPencarian)
-		} else {
-			cetakTabelTransaksi(data)
+			daftarTampil = hasilPencarian
 		}
+		cetakTabelTransaksiDariDaftar(daftarTampil)
+		fmt.Printf("Total Pendapatan: %s\n", formatRupiah(hitungTotalPendapatan(daftarTampil)))
 
 		fmt.Println("\nMenu Daftar Transaksi:")
 		fmt.Println("  1. Cari Pembeli (berdasarkan username)")

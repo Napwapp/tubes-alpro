@@ -60,7 +60,7 @@ func printPesanTiket(data *DataAplikasi) {
 		data.DaftarTransaksi = append(data.DaftarTransaksi, transaksi)
 		data.StokTiket -= jumlah
 
-		cetakBuktiTransaksi(transaksi.ID, namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
+		cetakBuktiTransaksi(namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
 		pauseScreen()
 	}
 }
@@ -147,7 +147,6 @@ func inputJumlahTiket(stokTersedia int) int {
 
 // Tampilkan bukti transaksi
 func cetakBuktiTransaksi(
-	transaksiKe int,
 	namaPembeli string,
 	umur int,
 	kategori string,
@@ -160,7 +159,7 @@ func cetakBuktiTransaksi(
 ) {
 	fmt.Println()
 	printDoubleDivider()
-	fmt.Printf("  BUKTI TRANSAKSI KE-%d\n", transaksiKe)
+	fmt.Println("  BUKTI TRANSAKSI")
 	printDivider()
 	fmt.Printf("  Pembeli        : %s\n", namaPembeli)
 	fmt.Printf("  Tiket untuk    : %s (%d tahun)\n", kategori, umur)
