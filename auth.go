@@ -62,6 +62,18 @@ func printMenuDaftar(data *DataAplikasi) {
 			continue
 		}
 
+		sudahTerdaftar := false
+		for i := range data.DaftarPengguna {
+			if data.DaftarPengguna[i].Username == username {
+				sudahTerdaftar = true
+				break
+			}
+		}
+		if sudahTerdaftar {
+			data.PesanStatus = "Akun dengan username yang dimasukkkan sudah terdaftar sebelumnya. Silakan gunakan username lain."
+			continue
+		}
+
 		// Input password
 		password := readInput("Password : ")
 		if password == "" {
@@ -74,7 +86,7 @@ func printMenuDaftar(data *DataAplikasi) {
 			Password: password,
 			Role:     RolePengunjung,
 		})
-		data.PesanStatus = "Akun anda telah terdaftar, sekarang anda bisa login"
+		data.PesanStatus = "Akun anda berhasil terdaftar, sekarang anda bisa login"
 		return
 	}
 }
