@@ -7,11 +7,11 @@ import (
 
 // Menampilkan halaman Daftar Pengguna
 func printDaftarPengguna(data *DataAplikasi) {
+	var hasilPencarian []Pengguna
+
 	urutkanPengguna(data, true)
-	urutanMenaik := true
 	catatanStatus := "A-Z (Default)"
 	statusPencarian := ""
-	var hasilPencarian []Pengguna
 	filterAktif := false
 
 	for {
@@ -21,6 +21,7 @@ func printDaftarPengguna(data *DataAplikasi) {
 		if statusPencarian != "" {
 			fmt.Println(statusPencarian)
 		}
+		
 		fmt.Println()
 		if filterAktif {
 			cetakTabelPenggunaDariDaftar(hasilPencarian)
@@ -45,24 +46,26 @@ func printDaftarPengguna(data *DataAplikasi) {
 				continue
 			}
 
-			awal, akhir := cariRentangPengguna(data, kataCari, urutanMenaik)
-			if awal == -1 {
-				hasilPencarian = []Pengguna{}
-				statusPencarian = fmt.Sprintf("Tidak ada username yang diawali '%s'.", kataCari)
+			hasilPencarian = hasilPencarian[:0]
+			for i := range data.DaftarPengguna {
+				pengguna := data.DaftarPengguna[i]
+				if strings.EqualFold(pengguna.Username, kataCari) {
+					hasilPencarian = append(hasilPencarian, pengguna)
+				}
+			}
+			if len(hasilPencarian) == 0 {
+				statusPencarian = fmt.Sprintf("Tidak ditemukan pengguna dengan username '%s'.", kataCari)
 			} else {
-				hasilPencarian = append([]Pengguna(nil), data.DaftarPengguna[awal:akhir]...)
-				statusPencarian = fmt.Sprintf("Ditemukan %d pengguna dengan username berawalan '%s'.", akhir-awal, kataCari)
+				statusPencarian = fmt.Sprintf("Berhasil menemukan pengguna dengan username '%s'.", kataCari)
 			}
 			filterAktif = true
 		case "2":
 			urutkanPengguna(data, true)
-			urutanMenaik = true
 			catatanStatus = "A-Z"
 			statusPencarian = ""
 			filterAktif = false
 		case "3":
 			urutkanPengguna(data, false)
-			urutanMenaik = false
 			catatanStatus = "Z-A"
 			statusPencarian = ""
 			filterAktif = false
@@ -86,7 +89,7 @@ func cetakTabelPenggunaDariDaftar(daftar []Pengguna) {
 	fmt.Printf("+-----+----------------------+----------------+\n")
 
 	if len(daftar) == 0 {
-		fmt.Printf("| %-43s |\n", "Belum ada data pengguna.") // Jika belum ada pengguna yang tercatat (login)
+		fmt.Printf("| %-43s |\n", "Tidak ada data pengguna.") // Jika belum ada pengguna yang tercatat (login)
 	} else {
 		for i, akun := range daftar {
 			fmt.Printf("| %-3d | %-20s | %-14s |\n", i+1, akun.Username, akun.Role)
@@ -125,30 +128,6 @@ func urutkanPengguna(data *DataAplikasi, menaik bool) {
 			}
 		}
 	}
-}
-
-func cariRentangPengguna(data *DataAplikasi, username string, menaik bool) (int, int) {
-	kiri, kanan := 0, len(data.DaftarPengguna)
-	for kiri < kanan {
-		tengah := kiri + (kanan-kiri)/2
-		usernameTengah := strings.ToLower(data.DaftarPengguna[tengah].Username)
-		if strings.HasPrefix(usernameTengah, username) {
-			awal, akhir := tengah, tengah+1
-			for awal > 0 && strings.HasPrefix(strings.ToLower(data.DaftarPengguna[awal-1].Username), username) {
-				awal--
-			}
-			for akhir < len(data.DaftarPengguna) && strings.HasPrefix(strings.ToLower(data.DaftarPengguna[akhir].Username), username) {
-				akhir++
-			}
-			return awal, akhir
-		}
-		if (usernameTengah < username) == menaik {
-			kiri = tengah + 1
-		} else {
-			kanan = tengah
-		}
-	}
-	return -1, -1
 }
 
 // Menampilkan halaman Daftar Transaksi
@@ -196,15 +175,15 @@ func printDaftarTransaksi(data *DataAplikasi) {
 			hasilPencarian = hasilPencarian[:0]
 			for i := range data.DaftarTransaksi {
 				transaksi := data.DaftarTransaksi[i]
-				if strings.HasPrefix(strings.ToLower(transaksi.Username), username) {
+				if strings.EqualFold(transaksi.Username, username) {
 					hasilPencarian = append(hasilPencarian, transaksi)
 				}
 			}
 			filterAktif = true
 			if len(hasilPencarian) == 0 {
-				statusPencarian = fmt.Sprintf("Tidak ada transaksi untuk username berawalan '%s'.", username)
+				statusPencarian = fmt.Sprintf("Tidak ada transaksi untuk username '%s'.", username)
 			} else {
-				statusPencarian = fmt.Sprintf("Ditemukan %d transaksi untuk username berawalan '%s'.", len(hasilPencarian), username)
+				statusPencarian = fmt.Sprintf("Ditemukan %d transaksi untuk username '%s'.", len(hasilPencarian), username)
 			}
 		case "2":
 			urutkanTransaksiTanggal(data, true)
@@ -234,11 +213,6 @@ func printDaftarTransaksi(data *DataAplikasi) {
 	}
 }
 
-// Menampilkan tabel daftar transaksi
-func cetakTabelTransaksi(data *DataAplikasi) {
-	cetakTabelTransaksiDariDaftar(data.DaftarTransaksi)
-}
-
 func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
 	// Table Header
 	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
@@ -247,7 +221,7 @@ func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
 	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
 
 	if len(daftar) == 0 {
-		fmt.Printf("| %-87s |\n", "Belum ada data transaksi.") // Jika belum ada transaksi
+		fmt.Printf("| %-87s |\n", "Tidak ada data transaksi.") // Jika belum ada transaksi
 	} else {
 		for i, trx := range daftar {
 			fmt.Printf("| %-3d | %-12s | %-10s | %-6s | %-12d | %-10s | %-16s |\n",
@@ -257,10 +231,12 @@ func cetakTabelTransaksiDariDaftar(daftar []Transaksi) {
 	fmt.Printf("+-----+--------------+------------+--------+--------------+------------+------------------+\n")
 }
 
+
 func urutkanTransaksiTanggal(data *DataAplikasi, terbaruDulu bool) {
 	for i := 1; i < len(data.DaftarTransaksi); i++ {
 		transaksi := data.DaftarTransaksi[i]
 		j := i - 1
+
 		for j >= 0 {
 			tanggalSebelumnya := data.DaftarTransaksi[j].Tanggal
 			if (terbaruDulu && tanggalSebelumnya >= transaksi.Tanggal) ||
@@ -278,6 +254,7 @@ func urutkanTransaksiTotal(data *DataAplikasi, terbesarDulu bool) {
 	for i := 1; i < len(data.DaftarTransaksi); i++ {
 		transaksi := data.DaftarTransaksi[i]
 		j := i - 1
+		
 		for j >= 0 {
 			totalSebelumnya := data.DaftarTransaksi[j].TotalHarga
 			if (terbesarDulu && totalSebelumnya >= transaksi.TotalHarga) ||
