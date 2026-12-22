@@ -66,9 +66,9 @@ func printTicketInfo(stok int) {
 	fmt.Printf("  - Weekend	: %s (Sabtu, Minggu)\n", formatRupiah(HargaWeekend/2))
 
 	fmt.Println()
-	fmt.Println("Harga Hari ini: ")
-	fmt.Printf("  - Untuk Dewasa (%-6s): %s\n", hariIni, formatRupiah(hargaHariIni))
-	fmt.Printf("  - Untuk Anak-anak (%-6s): %s\n", hariIni, formatRupiah(hargaHariIni))
+	fmt.Printf("Harga Hari ini (%s)\n", hariIni)
+	fmt.Printf("  - Untuk Dewasa    : %s\n", formatRupiah(hargaHariIni))
+	fmt.Printf("  - Untuk Anak-anak : %s\n", formatRupiah(hargaHariIni))
 }
 
 // readInput membaca satu baris input dari pengguna dan menghapus spasi di awal/akhir.

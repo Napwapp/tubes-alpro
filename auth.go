@@ -87,6 +87,7 @@ func printMenuDaftar(data *DataAplikasi) {
 			Role:     RolePengunjung,
 		})
 		data.PesanStatus = "Akun anda berhasil terdaftar, sekarang anda bisa login"
+		printMenuLogin(data)
 		return
 	}
 }

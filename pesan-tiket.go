@@ -14,7 +14,9 @@ func printPesanTiket(data *DataAplikasi) {
 		return
 	}
 
-	for i := 1; ;i++ {
+	for {
+		i := 1
+
 		// Header
 		printHeader("Pesan Tiket", "Ketik 'selesai' pada input umur untuk kembali ke menu utama")
 		printTicketInfo(data.StokTiket) // Tampilkan stok tiket
@@ -26,6 +28,7 @@ func printPesanTiket(data *DataAplikasi) {
 			return
 		}
 
+		idTransaksi := len(data.DaftarTransaksi) + 1
 		fmt.Printf("Pemesanan Tiket (Transaksi ke-%d)\n", i)
 
 		umur, batal := inputUmur()
@@ -46,7 +49,7 @@ func printPesanTiket(data *DataAplikasi) {
 		}
 
 		transaksi := Transaksi{
-			ID:          len(data.DaftarTransaksi) + 1,
+			ID:          idTransaksi,
 			Username:    namaPembeli,
 			Umur:        umur,
 			Kategori:    kategori,
@@ -59,6 +62,8 @@ func printPesanTiket(data *DataAplikasi) {
 		}
 		data.DaftarTransaksi = append(data.DaftarTransaksi, transaksi)
 		data.StokTiket -= jumlah
+
+		i++
 
 		cetakBuktiTransaksi(namaPembeli, umur, kategori, hari, tipeHari, hargaSatuan, jumlah, total, data.StokTiket)
 		pauseScreen()
