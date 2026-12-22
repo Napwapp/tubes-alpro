@@ -282,3 +282,7 @@ File [ui_helper.go](file:///d:/alpro/tubes-alpro/ui_helper.go) berisi fungsi-fun
   - `getDayNameAndPrice(pilihan int) (string, string, int, bool)` — menerjemahkan pilihan angka `1`–`7` menjadi `(namaHari, tipeHari, harga, valid)`.
 
 ---
+
+### i. File Pendukung Lainnya
+- **[go.mod](file:///d:/alpro/tubes-alpro/go.mod)**: Mendefinisikan nama modul `tubes-alpro` dan versi Go (`1.27.1`).
+- **[requirements.md](file:///d:/alpro/tubes-alpro/requirements.md)**: Dokumen kebutuhan awal yang menjadi acuan alur menu dan fitur aplikasi.
